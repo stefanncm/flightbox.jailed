@@ -4,10 +4,10 @@ UIWindow *FBMainWindow(void) { return sMain; }
 UIViewController *FBTop(void) { UIViewController *c = sMain.rootViewController; while (c.presentedViewController && !c.presentedViewController.beingDismissed) c = c.presentedViewController; return c; }
 id FBAsk(id o, NSString *name) { SEL s = NSSelectorFromString(name); return [o respondsToSelector:s] ? ((id (*)(id, SEL))objc_msgSend)(o, s) : nil; }
 
-@interface FBScene : UIResponder <UIWindowSceneDelegate>
+@interface FlightScene : UIResponder <UIWindowSceneDelegate>
 @property (nonatomic, strong) UIWindow *window;
 @end
-@implementation FBScene
+@implementation FlightScene
 - (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)o {
     if (![scene isKindOfClass:UIWindowScene.class]) return;
     _window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene]; sMain = _window;
@@ -15,9 +15,9 @@ id FBAsk(id o, NSString *name) { SEL s = NSSelectorFromString(name); return [o r
     AFTER(.3, FBShowPill((UIWindowScene *)scene));
 }
 @end
-@interface FBApp : UIResponder <UIApplicationDelegate>
+@interface FlightApp : UIResponder <UIApplicationDelegate>
 @end
-@implementation FBApp
+@implementation FlightApp
 - (BOOL)application:(UIApplication *)a didFinishLaunchingWithOptions:(NSDictionary *)o { return YES; }
 @end
-int main(int argc, char **argv) { @autoreleasepool { return UIApplicationMain(argc, argv, nil, @"FBApp"); } }
+int main(int argc, char **argv) { @autoreleasepool { return UIApplicationMain(argc, argv, nil, @"FlightApp"); } }

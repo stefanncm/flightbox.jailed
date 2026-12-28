@@ -8,9 +8,9 @@ static NSDictionary *With(NSString *n, UIView *v) { return @{ @"name": n, @"view
 static void Set(id o, NSString *setter, long long v) { SEL s = NSSelectorFromString(setter); if ([o respondsToSelector:s]) ((void (*)(id, SEL, long long))objc_msgSend)(o, s, v); }
 
 // Something with colours behind the glass, the same on every phone.
-@interface FBScenery : UIView
+@interface FlightScenery : UIView
 @end
-@implementation FBScenery
+@implementation FlightScenery
 + (Class)layerClass { return CAGradientLayer.class; }
 - (instancetype)initWithFrame:(CGRect)f {
     if ((self = [super initWithFrame:f])) {
@@ -24,8 +24,8 @@ static void Set(id o, NSString *setter, long long v) { SEL s = NSSelectorFromStr
 
 // MARK: lists
 
-@implementation FBList
-+ (instancetype)title:(NSString *)t rows:(NSArray *)rows { FBList *l = [[self alloc] initWithStyle:UITableViewStyleInsetGrouped]; l.title = t; l.rows = rows; return l; }
+@implementation FlightList
++ (instancetype)title:(NSString *)t rows:(NSArray *)rows { FlightList *l = [[self alloc] initWithStyle:UITableViewStyleInsetGrouped]; l.title = t; l.rows = rows; return l; }
 - (NSInteger)tableView:(UITableView *)t numberOfRowsInSection:(NSInteger)s { return _rows.count; }
 - (UITableViewCell *)tableView:(UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)i {
     NSDictionary *r = _rows[i.row]; UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:nil];
@@ -45,7 +45,7 @@ static void Set(id o, NSString *setter, long long v) { SEL s = NSSelectorFromStr
 
 UIViewController *FBLong(NSString *title) {
     NSMutableArray *r = [NSMutableArray new]; for (int i = 1; i <= 60; i++) [r addObject:Row([NSString stringWithFormat:@"Row %d", i], [NSString stringWithFormat:@"%d", i * 7], ^(UIView *v) {})];
-    return [FBList title:title rows:r];
+    return [FlightList title:title rows:r];
 }
 
 static void Open(UIViewController *c) { c.modalPresentationStyle = UIModalPresentationFullScreen; [FBTop() presentViewController:c animated:YES completion:nil]; }
@@ -75,12 +75,12 @@ UIViewController *FBTabs(int n, BOOL shrinks) {
 }
 
 UIViewController *FBNavigation(void) {
-    FBList *l = (FBList *)FBLong(@"Large Title"); UINavigationController *n = Page(l); n.navigationBar.prefersLargeTitles = YES;
+    FlightList *l = (FlightList *)FBLong(@"Large Title"); UINavigationController *n = Page(l); n.navigationBar.prefersLargeTitles = YES;
     UIBarButtonItem *more = [[UIBarButtonItem alloc] initWithImage:Sym(@"ellipsis") menu:FBMenu()], *add = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAdd target:nil action:nil];
     l.navigationItem.rightBarButtonItems = @[ l.editButtonItem, more, add ];
     __weak UINavigationController *w = n; NSMutableArray *r = [l.rows mutableCopy];
     [r insertObject:Row(@"Next page", @"small title", ^(UIView *v) {
-        FBList *x = (FBList *)FBLong(@"Next"); x.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
+        FlightList *x = (FlightList *)FBLong(@"Next"); x.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
         UIBarButtonItem *done = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:nil action:nil]; done.style = UIBarButtonItemStyleDone;
         x.navigationItem.rightBarButtonItems = @[ done, [[UIBarButtonItem alloc] initWithTitle:@"Text" style:UIBarButtonItemStylePlain target:nil action:nil] ];
         [w pushViewController:x animated:YES];
@@ -108,12 +108,12 @@ UIViewController *FBControls(void) {
     [r addObjectsFromArray:@[ With(@"Page dots", p), With(@"Progress", g), With(@"Waiting", w) ]];
     UIDatePicker *d = [UIDatePicker new]; d.preferredDatePickerStyle = UIDatePickerStyleCompact; [d sizeToFit]; UIColorWell *k = [[UIColorWell alloc] initWithFrame:CGRectMake(0, 0, 32, 32)]; k.selectedColor = UIColor.systemTealColor;
     [r addObjectsFromArray:@[ With(@"Date", d), With(@"Colour", k), Row(@"Buttons: all kinds", nil, ^(UIView *v) { Open(Page(FBButtons())); }), Row(@"Clear and tinted glass", nil, ^(UIView *v) { Open(Page(FBGlass())); }) ]];
-    return [FBList title:@"Controls" rows:r];
+    return [FlightList title:@"Controls" rows:r];
 }
 
 static UIViewController *Stack(NSString *title, NSArray<UIView *> *all, BOOL scenery) {
     UIViewController *c = [UIViewController new]; c.title = title; c.view.backgroundColor = UIColor.systemBackgroundColor;
-    if (scenery) { FBScenery *s = [[FBScenery alloc] initWithFrame:c.view.bounds]; s.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; [c.view addSubview:s]; }
+    if (scenery) { FlightScenery *s = [[FlightScenery alloc] initWithFrame:c.view.bounds]; s.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; [c.view addSubview:s]; }
     UIScrollView *v = [[UIScrollView alloc] initWithFrame:c.view.bounds]; v.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight; v.alwaysBounceVertical = YES; [c.view addSubview:v];
     UIStackView *k = [[UIStackView alloc] initWithArrangedSubviews:all]; k.axis = UILayoutConstraintAxisVertical; k.spacing = 14; k.alignment = UIStackViewAlignmentCenter; k.translatesAutoresizingMaskIntoConstraints = NO; [v addSubview:k];
     [NSLayoutConstraint activateConstraints:@[ [k.topAnchor constraintEqualToAnchor:v.contentLayoutGuide.topAnchor constant:20], [k.bottomAnchor constraintEqualToAnchor:v.contentLayoutGuide.bottomAnchor constant:-20], [k.centerXAnchor constraintEqualToAnchor:v.frameLayoutGuide.centerXAnchor], [v.contentLayoutGuide.widthAnchor constraintEqualToAnchor:v.frameLayoutGuide.widthAnchor] ]];
@@ -162,7 +162,7 @@ static UIButton *MenuButton(NSString *t) {
 static UIViewController *Menus(void) {
     UITextField *f = [[UITextField alloc] initWithFrame:CGRectMake(0, 0, 170, 34)]; f.text = @"Hold these words"; f.borderStyle = UITextBorderStyleRoundedRect;
     UIButton *pick = MenuButton(@"One"); pick.changesSelectionAsPrimaryAction = YES; pick.accessibilityIdentifier = nil; NSMutableArray *k = [NSMutableArray new]; for (NSString *t in @[ @"One", @"Two", @"Three" ]) [k addObject:[UIAction actionWithTitle:t image:nil identifier:nil handler:^(UIAction *a) {}]]; pick.menu = [UIMenu menuWithChildren:k];
-    return [FBList title:@"Menus" rows:@[ With(@"Button with a menu", MenuButton(@"Menu")), With(@"Choose one", pick), With(@"Copy / Paste menu", f), Row(@"Hold this row", @"a menu", ^(UIView *v) {}),
+    return [FlightList title:@"Menus" rows:@[ With(@"Button with a menu", MenuButton(@"Menu")), With(@"Choose one", pick), With(@"Copy / Paste menu", f), Row(@"Hold this row", @"a menu", ^(UIView *v) {}),
         Row(@"Alert, 1 button", nil, ^(UIView *v) { Ask(FBAlert(1, NO), v); }), Row(@"Alert, 2 buttons", nil, ^(UIView *v) { Ask(FBAlert(2, NO), v); }), Row(@"Alert, 3 buttons", nil, ^(UIView *v) { Ask(FBAlert(3, NO), v); }), Row(@"Alert with a field", nil, ^(UIView *v) { Ask(FBAlert(4, NO), v); }), Row(@"List of choices", nil, ^(UIView *v) { Ask(FBAlert(3, YES), v); }) ]];
 }
 
@@ -176,19 +176,19 @@ UIViewController *FBSheet(int kind) {
     s.detents = kind == 0 ? @[ small ] : kind == 1 ? @[ UISheetPresentationControllerDetent.mediumDetent ] : kind == 2 ? @[ UISheetPresentationControllerDetent.largeDetent ] : @[ small, UISheetPresentationControllerDetent.mediumDetent, UISheetPresentationControllerDetent.largeDetent ];
     return n;
 }
-@interface FBPop : NSObject <UIPopoverPresentationControllerDelegate>
+@interface FlightPop : NSObject <UIPopoverPresentationControllerDelegate>
 @end
-@implementation FBPop
+@implementation FlightPop
 - (UIModalPresentationStyle)adaptivePresentationStyleForPresentationController:(UIPresentationController *)c traitCollection:(UITraitCollection *)t { return UIModalPresentationNone; }
 @end
 static UIViewController *Sheets(void) {
-    static FBPop *pop; if (!pop) pop = [FBPop new];
+    static FlightPop *pop; if (!pop) pop = [FlightPop new];
     NSMutableArray *r = [NSMutableArray new]; NSArray *n = @[ @"Small sheet", @"Half sheet", @"Full sheet", @"Sheet with all three" ];
     for (int i = 0; i < 4; i++) [r addObject:Row(n[i], nil, ^(UIView *v) { [FBTop() presentViewController:FBSheet(i) animated:YES completion:nil]; })];
     [r addObject:Row(@"Share sheet", nil, ^(UIView *v) { UIActivityViewController *a = [[UIActivityViewController alloc] initWithActivityItems:@[ @"Some words to share" ] applicationActivities:nil]; a.popoverPresentationController.sourceView = v; [FBTop() presentViewController:a animated:YES completion:nil]; })];
     [r addObject:Row(@"Pop-over", nil, ^(UIView *v) { UIViewController *c = [UIViewController new]; c.preferredContentSize = CGSizeMake(220, 140); c.modalPresentationStyle = UIModalPresentationPopover; c.popoverPresentationController.sourceView = v; c.popoverPresentationController.sourceRect = CGRectMake(v.bounds.size.width - 40, 0, 20, v.bounds.size.height); c.popoverPresentationController.delegate = pop; [FBTop() presentViewController:c animated:YES completion:nil]; })];
     [r addObject:Row(@"Colours", nil, ^(UIView *v) { [FBTop() presentViewController:[UIColorPickerViewController new] animated:YES completion:nil]; })];
-    return [FBList title:@"Sheets" rows:r];
+    return [FlightList title:@"Sheets" rows:r];
 }
 
 // MARK: the app itself
@@ -198,7 +198,7 @@ static UIViewController *Bars(void) {
     for (int n = 3; n <= 5; n++) [r addObject:Row([NSString stringWithFormat:@"Tab bar, %d tabs", n], nil, ^(UIView *v) { Open(FBTabs(n, NO)); })];
     [r addObjectsFromArray:@[ Row(@"Tab bar that shrinks", nil, ^(UIView *v) { Open(FBTabs(4, YES)); }), Row(@"Titles and their buttons", nil, ^(UIView *v) { Open(FBNavigation()); }), Row(@"Toolbar, 5 buttons", nil, ^(UIView *v) { Open(FBToolbar()); }),
         Row(@"Light or dark", nil, ^(UIView *v) { UIWindow *w = FBMainWindow(); w.overrideUserInterfaceStyle = w.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark ? UIUserInterfaceStyleLight : UIUserInterfaceStyleDark; }) ]];
-    return [FBList title:@"Bars" rows:r];
+    return [FlightList title:@"Bars" rows:r];
 }
 UITabBarController *FBHome(void) {
     UITabBarController *t = [UITabBarController new]; NSMutableArray *a = [NSMutableArray new]; UIViewController *find = FBLong(@"Search");

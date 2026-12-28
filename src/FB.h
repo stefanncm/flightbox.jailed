@@ -12,14 +12,14 @@ NSString *FBTree(NSString *title);    // everything on the screen as it is now, 
 
 int FBSnap(NSString *folder);         // a picture of it, numbered
 
-// FBPill.m
+// FlightPill.m
 void FBShowPill(UIWindowScene *scene);
 void FBPillSays(NSString *text, UIColor *dot);   // nil: as usual
 UIWindow *FBMainWindow(void);
 UIViewController *FBTop(void);        // the page in front
 
 // FBScreens.m
-@interface FBList : UITableViewController
+@interface FlightList : UITableViewController
 @property (nonatomic, copy) NSArray<NSDictionary *> *rows;   // name, more, view, run (void (^)(UIView *))
 + (instancetype)title:(NSString *)t rows:(NSArray *)rows;
 @end

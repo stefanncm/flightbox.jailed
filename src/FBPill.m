@@ -2,25 +2,25 @@
 #import "FB.h"
 #define kSeconds 12
 
-@interface FBPillWindow : UIWindow
+@interface FlightPillWindow : UIWindow
 @end
-@implementation FBPillWindow
+@implementation FlightPillWindow
 - (UIView *)hitTest:(CGPoint)p withEvent:(UIEvent *)e { UIView *v = [super hitTest:p withEvent:e]; return v == self || v == self.rootViewController.view ? nil : v; }
 @end
-@interface FBQuiet : UIViewController   // leaves the look of the status bar to the page
+@interface FlightQuiet : UIViewController   // leaves the look of the status bar to the page
 @end
-@implementation FBQuiet
+@implementation FlightQuiet
 - (UIStatusBarStyle)preferredStatusBarStyle { return FBTop().preferredStatusBarStyle; }
 @end
 
-@interface FBPill : NSObject
+@interface FlightPill : NSObject
 @end
-static FBPill *sPill;
-@implementation FBPill { @public FBPillWindow *_window; UIView *_pill, *_dot; UILabel *_text; UIImpactFeedbackGenerator *_go; UINotificationFeedbackGenerator *_done; int _turn; CGPoint _from; }
+static FlightPill *sPill;
+@implementation FlightPill { @public FlightPillWindow *_window; UIView *_pill, *_dot; UILabel *_text; UIImpactFeedbackGenerator *_go; UINotificationFeedbackGenerator *_done; int _turn; CGPoint _from; }
 - (void)say:(NSString *)t dot:(UIColor *)c { _text.text = t; _dot.backgroundColor = c; _pill.accessibilityLabel = t; _pill.layer.borderWidth = FBRecording ? 1.5 : .7; _pill.layer.borderColor = (FBRecording ? UIColor.systemRedColor : [UIColor colorWithWhite:1 alpha:.3]).CGColor; }
 - (instancetype)initIn:(UIWindowScene *)scene {
     if (!(self = [super init])) return nil;
-    _window = [[FBPillWindow alloc] initWithWindowScene:scene]; _window.windowLevel = UIWindowLevelAlert + 100; _window.rootViewController = [FBQuiet new]; _window.rootViewController.view.backgroundColor = nil;
+    _window = [[FlightPillWindow alloc] initWithWindowScene:scene]; _window.windowLevel = UIWindowLevelAlert + 100; _window.rootViewController = [FlightQuiet new]; _window.rootViewController.view.backgroundColor = nil;
     CGFloat W = scene.screen.bounds.size.width, top = MAX(FBMainWindow().safeAreaInsets.top, 20) + 2;
     _pill = [[UIView alloc] initWithFrame:CGRectMake(W / 2 - 56, top, 112, 36)]; _pill.backgroundColor = [UIColor colorWithWhite:0 alpha:.85]; _pill.layer.cornerRadius = 18; _pill.isAccessibilityElement = YES;
     _dot = [[UIView alloc] initWithFrame:CGRectMake(15, 12.5, 11, 11)]; _dot.layer.cornerRadius = 5.5;
@@ -52,5 +52,5 @@ static FBPill *sPill;
 }
 @end
 
-void FBShowPill(UIWindowScene *scene) { if (!sPill) sPill = [[FBPill alloc] initIn:scene]; }
+void FBShowPill(UIWindowScene *scene) { if (!sPill) sPill = [[FlightPill alloc] initIn:scene]; }
 void FBPillSays(NSString *t, UIColor *c) { sPill->_turn++; sPill->_pill.userInteractionEnabled = t == nil; if (t) [sPill say:t dot:c]; else [sPill rest]; }

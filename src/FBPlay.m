@@ -35,7 +35,7 @@ static void Steps(NSString *look) {
     Step(NAME(@"tab bar that shrinks"), 1.2, ^{ Full(^{ return FBTabs(4, YES); }); }); Picture(NAME(@"tab bar with player")); Step(NAME(@"scroll down"), 1, ^{ Scroll(700); }); Picture(NAME(@"tab bar after scrolling")); Step(NAME(@"scroll up"), 1, ^{ Scroll(0); }); Shut();
     Step(NAME(@"titles"), 1.2, ^{ Full(^{ return FBNavigation(); }); }); Picture(NAME(@"large title")); Step(NAME(@"scroll down"), 1, ^{ Scroll(400); }); Picture(NAME(@"title after scrolling")); Step(NAME(@"scroll up"), 1, ^{ Scroll(0); });
     Step(NAME(@"edit"), .9, ^{ [Nav().topViewController setEditing:YES animated:YES]; }); Picture(NAME(@"editing")); Step(NAME(@"edit done"), .9, ^{ [Nav().topViewController setEditing:NO animated:YES]; });
-    Step(NAME(@"next page"), 1, ^{ FBList *l = (id)Nav().topViewController; void (^r)(UIView *) = l.rows[0][@"run"]; r(nil); }); Picture(NAME(@"small title")); Step(NAME(@"back"), 1, ^{ [Nav() popViewControllerAnimated:YES]; }); Shut();
+    Step(NAME(@"next page"), 1, ^{ FlightList *l = (id)Nav().topViewController; void (^r)(UIView *) = l.rows[0][@"run"]; r(nil); }); Picture(NAME(@"small title")); Step(NAME(@"back"), 1, ^{ [Nav() popViewControllerAnimated:YES]; }); Shut();
     Step(NAME(@"toolbar"), 1.2, ^{ Full(^{ return FBToolbar(); }); }); Picture(NAME(@"toolbar")); Shut();
     // controls
     Step(NAME(@"controls"), .8, ^{ Home().selectedIndex = 1; });

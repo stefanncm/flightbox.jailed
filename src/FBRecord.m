@@ -90,7 +90,7 @@ static uint32_t Ink(CALayer *l) {
     if ([l isKindOfClass:CAShapeLayer.class]) return Pack(((CAShapeLayer *)l).fillColor);
     return 0;
 }
-static BOOL Ours(CALayer *l) { return [l.delegate isKindOfClass:UIWindow.class] && [NSStringFromClass([l.delegate class]) hasPrefix:@"FBPill"]; }
+static BOOL Ours(CALayer *l) { return [l.delegate isKindOfClass:UIWindow.class] && [NSStringFromClass([l.delegate class]) hasPrefix:@"FlightPill"]; }
 
 static NSArray<UIWindow *> *Windows(void) {
     SEL s = NSSelectorFromString(@"allWindowsIncludingInternalWindows:onlyVisibleWindows:");
@@ -140,27 +140,27 @@ int FBSnap(NSString *folder) {
 
 // -------------------------------------------------------------- what moves ---
 
-@interface FBSeen : NSObject { @public int number, scan; CGRect frame; CGPoint origin; float alpha, round, shade; BOOL hidden, closed, live, named; NSString *kind, *text, *way; uint32_t back, ink, line; }
-@property (nonatomic, weak) FBSeen *parent;
+@interface FlightSeen : NSObject { @public int number, scan; CGRect frame; CGPoint origin; float alpha, round, shade; BOOL hidden, closed, live, named; NSString *kind, *text, *way; uint32_t back, ink, line; }
+@property (nonatomic, weak) FlightSeen *parent;
 @end
-@implementation FBSeen
+@implementation FlightSeen
 @end
-static NSMapTable<CALayer *, FBSeen *> *sKnown; static NSMutableSet<FBSeen *> *sLive; static int sNumber, sScan, sLeft; static CADisplayLink *sLink;
+static NSMapTable<CALayer *, FlightSeen *> *sKnown; static NSMutableSet<FlightSeen *> *sLive; static int sNumber, sScan, sLeft; static CADisplayLink *sLink;
 
-static NSString *Name(FBSeen *s) {
+static NSString *Name(FlightSeen *s) {
     if (s->named) return [NSString stringWithFormat:@"%d", s->number];
     s->named = YES; NSMutableString *n = [NSMutableString stringWithFormat:@"%d=%@", s->number, s->kind]; int i = 0;
     if (s->text) [n appendFormat:@" \"%@\"", s->text];
-    for (FBSeen *p = s.parent; p && i < 4; p = p.parent, i++) { [n appendFormat:@"<%@", p->named ? [NSString stringWithFormat:@"%d", p->number] : p->kind]; if (p->named) break; }
+    for (FlightSeen *p = s.parent; p && i < 4; p = p.parent, i++) { [n appendFormat:@"<%@", p->named ? [NSString stringWithFormat:@"%d", p->number] : p->kind]; if (p->named) break; }
     return n;
 }
-static void Look(CALayer *l, FBSeen *parent, BOOL first, BOOL fresh, int deep, NSMutableArray *out) {
+static void Look(CALayer *l, FlightSeen *parent, BOOL first, BOOL fresh, int deep, NSMutableArray *out) {
     if (deep > 60 || sLeft-- <= 0 || Ours(l)) return;
     CALayer *p = l.presentationLayer ?: l;
     CGRect f = p.frame; CGPoint o = p.bounds.origin; float a = p.opacity, r = p.cornerRadius, shade = p.shadowOpacity; BOOL h = p.hidden;
     uint32_t back = Pack(p.backgroundColor), ink = Ink(l), line = p.borderWidth > 0 ? Pack(p.borderColor) : 0; NSString *way = Effects(p), *text = Written(l);
-    FBSeen *s = [sKnown objectForKey:l]; BOOL is = NO;
-    if (!s) { s = [FBSeen new]; s->number = ++sNumber; s->kind = Kind(l); s->live = is = YES; [sKnown setObject:s forKey:l]; [sLive addObject:s]; }
+    FlightSeen *s = [sKnown objectForKey:l]; BOOL is = NO;
+    if (!s) { s = [FlightSeen new]; s->number = ++sNumber; s->kind = Kind(l); s->live = is = YES; [sKnown setObject:s forKey:l]; [sLive addObject:s]; }
     else if (!s->live) { s->live = is = YES; [sLive addObject:s]; }
     s.parent = parent;
     if (is) {
@@ -188,17 +188,17 @@ static void Look(CALayer *l, FBSeen *parent, BOOL first, BOOL fresh, int deep, N
     for (CALayer *k in l.sublayers.copy) Look(k, s, first, fresh, deep + 1, out);
 }
 
-@interface FBTick : NSObject
+@interface FlightTick : NSObject
 @end
-@implementation FBTick
+@implementation FlightTick
 + (void)tick:(CADisplayLink *)link {
     static int wait; if (sScan && wait-- > 0) return;
     CFTimeInterval t = CACurrentMediaTime(); BOOL first = !sScan++; sLeft = 5000;
     @autoreleasepool { @try {
         NSMutableArray *out = [NSMutableArray new];
         for (UIWindow *w in Windows()) Look(w.layer, nil, first, NO, 0, out);
-        if (sLeft > 0) for (FBSeen *s in sLive.allObjects) if (s->scan != sScan) {
-            FBSeen *p = s.parent;
+        if (sLeft > 0) for (FlightSeen *s in sLive.allObjects) if (s->scan != sScan) {
+            FlightSeen *p = s.parent;
             if (p && p->scan == sScan && p->closed) continue;
             s->live = NO; [sLive removeObject:s];
             if (!p || p->scan == sScan) [out addObject:[@"-" stringByAppendingString:Name(s)]];
@@ -212,7 +212,7 @@ static void Look(CALayer *l, FBSeen *parent, BOOL first, BOOL fresh, int deep, N
 void FBBegin(NSUInteger most) {
     if (FBRecording) return;
     sText = [NSMutableString new]; sMost = most; sLines = 0; sBegan = CACurrentMediaTime(); sKnown = [NSMapTable weakToStrongObjectsMapTable]; sLive = [NSMutableSet new]; sNumber = sScan = 0; FBRecording = YES;
-    sLink = [CADisplayLink displayLinkWithTarget:FBTick.class selector:@selector(tick:)]; [sLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+    sLink = [CADisplayLink displayLinkWithTarget:FlightTick.class selector:@selector(tick:)]; [sLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 }
 NSString *FBEnd(void) {
     if (!FBRecording) return @"";
