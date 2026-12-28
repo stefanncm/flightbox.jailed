@@ -1,0 +1,33 @@
+# Builds the app with the iOS 27 SDK (only that gives it iOS 27's look) and puts an IPA to sign into the releases.
+name: Build
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          set -euo pipefail
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path); V=$(xcrun --sdk iphoneos --show-sdk-version); echo "iOS SDK $V"
+          case "$V" in 27*) ;; *) echo "::error::not the iOS 27 SDK: $V"; exit 1;; esac
+          A=out/Payload/Flightbox.app; mkdir -p $A; cp app/* $A/
+          xcrun --sdk iphoneos clang -arch arm64 -isysroot "$SDK" -miphoneos-version-min=15.0 -fobjc-arc -O2 src/*.m \
+            -framework UIKit -framework QuartzCore -framework CoreGraphics -framework Foundation -o $A/Flightbox
+          P=$A/Info.plist
+          plutil -insert DTSDKName -string "iphoneos$V" $P; plutil -insert DTPlatformName -string iphoneos $P; plutil -insert DTPlatformVersion -string "$V" $P; plutil -insert DTXcode -string 2700 $P
+          plutil -convert binary1 $P
+          xcrun vtool -show-build $A/Flightbox
+          codesign -f -s - $A
+          (cd out && zip -qr ../Flightbox.ipa Payload)
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" app/Info.plist)
+          gh release delete "v$N" --cleanup-tag -y 2>/dev/null || true
+          gh release create "v$N" Flightbox.ipa --target "$GITHUB_SHA" --title "Flightbox $N" --notes "Sign it and install it on iOS 15 or later."
